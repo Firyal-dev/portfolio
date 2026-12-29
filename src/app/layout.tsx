@@ -1,18 +1,13 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Roboto, Inter } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/theme";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { SITE_URL } from "@/data/site";
 
-const roboto = Roboto({
-  variable: "--font-roboto",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  display: "swap",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
 
@@ -20,9 +15,7 @@ export const metadata: Metadata = {
   verification: {
     google: "gMKOqq5s2pMSRsfnK_WPIIhayEpTbHOXETG9MOum-FY",
   },
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Firyal Muhammad Azka | Junior Web Developer",
     template: "%s | Firyal Muhammad Azka",
@@ -55,7 +48,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Firyal Muhammad Azka | Fullstack Web Developer",
     description:
       "Portfolio of Firyal Muhammad Azka, a junior fullstack web developer.",
@@ -80,7 +73,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${roboto.variable} ${inter.variable} antialiased`}
+      className={`${archivo.variable} antialiased`}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <body>
@@ -90,7 +84,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <TooltipProvider>{children}</TooltipProvider>
+          {children}
         </ThemeProvider>
       </body>
     </html>

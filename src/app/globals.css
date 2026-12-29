@@ -45,13 +45,13 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 
   /* font */
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-roboto);
+  --font-sans: var(--font-archivo);
+  --font-heading: var(--font-archivo);
 }
 
 :root {
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: #000;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -60,8 +60,9 @@
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted: #ebebeb;
+  --muted-foreground: #555;
+  --stage: #fff;
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -85,8 +86,8 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
+  --background: #000;
+  --foreground: #fff;
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
@@ -95,8 +96,10 @@
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
+  --muted: #1f1f1f;
+  --muted-foreground: #b0b0b0;
+  /* Mid grey, so the black shirt and hair still read in dark mode. */
+  --stage: #4a4a4a;
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
@@ -134,38 +137,142 @@
   }
 }
 
-@layer utilities {
-  .soft-in {
-    animation: soft-in 420ms ease-out both;
+@layer base {
+  html {
+    scroll-padding-top: 4rem;
   }
 
-  .interactive-card {
-    transition:
-      transform 180ms ease,
-      border-color 180ms ease,
-      box-shadow 180ms ease,
-      background-color 180ms ease;
-  }
-
-  .interactive-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 30px oklch(0 0 0 / 6%);
-  }
-
-  .dark .interactive-card:hover {
-    box-shadow: 0 12px 30px oklch(0 0 0 / 20%);
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
   }
 }
 
-@keyframes soft-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-8;
   }
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .display {
+    font-stretch: 125%;
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center border-2 border-foreground px-6 font-bold;
+  }
+
+  .btn-solid {
+    @apply bg-foreground text-background hover:bg-background hover:text-foreground;
+  }
+
+  .btn-outline {
+    @apply hover:bg-foreground hover:text-background;
+  }
+
+  .link {
+    @apply inline-block py-1 font-medium underline decoration-2 underline-offset-4 hover:no-underline;
+  }
+
+  .nav-link {
+    @apply py-2 font-medium decoration-2 underline-offset-4 hover:underline;
+  }
+
+  /* Hero. --photo is the photo's rendered size; the shirt hem sits 11.5% above
+     its bottom edge, which is where the band has to start. */
+  .hero {
+    --photo: min(120vw, 34rem);
+    --band: calc(var(--photo) * 0.115);
+    @apply relative isolate flex flex-col overflow-hidden px-4 pt-8 sm:px-8;
+    background: var(--stage);
+  }
+
+  .hero-band {
+    @apply absolute inset-x-0 bottom-0 bg-foreground;
+    height: var(--band);
+    transform-origin: bottom;
+    animation: band-rise 900ms cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+
+  .hero-intro {
+    @apply relative order-2 mt-6 max-w-xl;
+  }
+
+  .hero-photo {
+    @apply relative order-3 mt-4 max-w-none self-center grayscale;
+    width: var(--photo);
+    height: var(--photo);
+  }
+
+  .hero-name {
+    @apply order-1 text-white;
+    /* "Muhammad" sets 7.25em wide, so this fills the column without overflowing. */
+    font-size: min(calc((100vw - 2rem) / 7.4), 6rem);
+    line-height: 0.86;
+    mix-blend-mode: difference;
+  }
+
+  .hero-name span {
+    display: block;
+  }
+
+  .hero-links {
+    @apply hidden;
+  }
+
+  @media (min-width: 64rem) {
+    .hero {
+      --photo: clamp(36rem, calc(100svh - 5rem), 56rem);
+      --name: clamp(6rem, 9.4vw, 8.5rem);
+      height: calc(var(--photo) + 1rem);
+      padding: 3.5rem max(2rem, calc((100vw - 80rem) / 2 + 2rem));
+    }
+
+    .hero-intro {
+      @apply mt-0 max-w-md;
+    }
+
+    .hero-photo {
+      @apply absolute bottom-0 mt-0;
+      right: max(-6rem, calc((100vw - 90rem) / 4 - 6rem));
+    }
+
+    .hero-name {
+      @apply absolute;
+      bottom: calc(var(--band) - var(--name) * 0.47);
+      font-size: var(--name);
+    }
+
+    .hero-links {
+      @apply absolute bottom-0 flex items-center gap-6 text-background;
+      left: calc(max(2rem, (100vw - 80rem) / 2 + 2rem) + var(--name) * 3.3);
+      height: var(--band);
+    }
+  }
+
+  .debate-side {
+    @apply flex min-h-72 flex-col justify-center gap-4 px-4 py-16 sm:px-8 md:min-h-112 md:justify-start md:px-12 md:pt-28;
+  }
+
+  .debate-judge {
+    @apply absolute top-1/2 left-1/2 w-max max-w-[90vw] -translate-x-1/2 -translate-y-1/2 border-2 border-foreground bg-background px-5 py-3 text-foreground md:top-auto md:bottom-10 md:translate-y-0;
+  }
+
+  .project-row {
+    @apply block hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background;
+  }
+
+  .footer-email {
+    @apply mt-8 block underline decoration-[0.06em] underline-offset-[0.12em] hover:no-underline;
+    font-size: clamp(2.25rem, 6.3vw, 5.5rem);
+  }
+}
+
+@keyframes band-rise {
+  from {
+    transform: scaleY(0);
   }
 }
 
@@ -174,14 +281,8 @@
     scroll-behavior: auto;
   }
 
-  .soft-in {
+  .hero-band {
     animation: none;
-  }
-
-  .interactive-card,
-  .interactive-card:hover {
-    transform: none;
-    transition: none;
   }
 }
 

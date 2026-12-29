@@ -1,17 +1,15 @@
 import AboutMe from "@/sections/about-me";
-import Hero from "@/sections/hero";
 import Experiences from "@/sections/experiences";
+import Hero from "@/sections/hero";
 import Projects from "@/sections/projects";
-import Skills from "@/sections/skills";
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <AboutMe />
-      <Experiences />
-      <Skills />
       <Projects />
+      <Experiences />
+      <AboutMe />
     </>
   );
 }
